@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class AdminDashboardController extends Controller
 {
@@ -14,6 +15,7 @@ class AdminDashboardController extends Controller
      */
     public function index()
     {
+        abort_unless(Auth::user()?->isStaff(), 403);
         $totalCourses = Course::count();
         $totalParticipants = Participant::count();
         $totalEnrollments = Enrollment::count();

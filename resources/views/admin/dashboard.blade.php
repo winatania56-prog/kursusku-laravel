@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Administrator — KursusKu')
+@section('title', auth()->user()->isAdmin() ? 'Dashboard Administrator — KursusKu' : 'Dashboard Operasional — KursusKu')
 
 @section('content')
 <div class="py-5" style="background-color: var(--color-bg); min-height: calc(100vh - 180px);">
@@ -8,11 +8,19 @@
         {{-- Header Section --}}
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
             <div>
-                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill mb-2">
-                    Administrator Area
-                </span>
-                <h1 class="h2 fw-bold text-dark mb-1">Pusat Kendali Administrator</h1>
-                <p class="text-muted mb-0">Kelola operasional program pelatihan, data peserta, pendaftaran, dan hak akses pengguna.</p>
+                @if (auth()->user()->isAdmin())
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill mb-2">
+                        Administrator Area
+                    </span>
+                    <h1 class="h2 fw-bold text-dark mb-1">Pusat Kendali Administrator</h1>
+                    <p class="text-muted mb-0">Kelola operasional program pelatihan, data peserta, pendaftaran, dan hak akses pengguna.</p>
+                @else
+                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-1 rounded-pill mb-2">
+                        Operator Area
+                    </span>
+                    <h1 class="h2 fw-bold text-dark mb-1">Dashboard Operasional</h1>
+                    <p class="text-muted mb-0">Kelola program pelatihan, data peserta, dan pendaftaran kursus.</p>
+                @endif
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('courses.create') }}" class="btn btn-true-pink px-4 py-2 shadow-sm d-inline-flex align-items-center gap-2">
@@ -157,7 +165,7 @@
                                 <a href="{{ route('courses.index') }}" class="btn btn-outline-secondary w-100 text-start p-3 d-flex align-items-center justify-content-between">
                                     <div>
                                         <div class="fw-bold text-dark">Manajemen Kursus</div>
-                                        <small class="text-muted">Katalog, edit, hapus kursus</small>
+                                        <small class="text-muted">{{ auth()->user()->isAdmin() ? 'Katalog, edit, hapus kursus' : 'Katalog, tambah, edit kursus' }}</small>
                                     </div>
                                     <span class="fs-5">&rarr;</span>
                                 </a>
@@ -180,15 +188,17 @@
                                     <span class="fs-5">&rarr;</span>
                                 </a>
                             </div>
-                            <div class="col-sm-6">
-                                <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary w-100 text-start p-3 d-flex align-items-center justify-content-between">
-                                    <div>
-                                        <div class="fw-bold text-dark">Manajemen Pengguna</div>
-                                        <small class="text-muted">Kelola akun &amp; role</small>
-                                    </div>
-                                    <span class="fs-5">&rarr;</span>
-                                </a>
-                            </div>
+                            @if (auth()->user()->isAdmin())
+                                <div class="col-sm-6">
+                                    <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary w-100 text-start p-3 d-flex align-items-center justify-content-between">
+                                        <div>
+                                            <div class="fw-bold text-dark">Manajemen Pengguna</div>
+                                            <small class="text-muted">Kelola akun &amp; role</small>
+                                        </div>
+                                        <span class="fs-5">&rarr;</span>
+                                    </a>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>

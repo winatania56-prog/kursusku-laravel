@@ -10,9 +10,9 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicRegistrationController;
 use App\Http\Controllers\UserDashboardController;
 use App\Models\Course;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -45,24 +45,10 @@ Route::get('/courses/{course}/availability', function ($course) {
     ]);
 })->name('courses.availability');
 
-Route::get('/pendaftaran', function () {
-    $courses = Course::orderBy('id')->get();
-
-    return view('pendaftaran.create', compact('courses'));
-})->name('pendaftaran.create');
-
-Route::post('/pendaftaran/preview', function (Request $request) {
-    $request->validate([
-        'name' => 'required|string|min:3|max:100',
-        'email' => 'required|email',
-        'course_id' => 'required|integer',
-    ]);
-
-    return redirect()
-        ->route('pendaftaran.create')
-        ->with('success', 'Data pendaftaran berhasil divalidasi.')
-        ->withInput();
-})->name('pendaftaran.preview');
+Route::get('/pendaftaran', [PublicRegistrationController::class, 'create'])->name('pendaftaran.create');
+Route::post('/pendaftaran', [PublicRegistrationController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('pendaftaran.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -106,26 +92,42 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| Admin-Only Routes
+| Operational Staff Routes (Admin & Operator)
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'admin'])->group(function () {
+Route::middleware(['auth', 'role:admin,operator'])->group(function () {
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
-    // Manajemen Kursus (Create, Store, Edit, Update, Destroy)
+    // Manajemen Kursus (Create, Store, Edit, Update)
     Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');
     Route::post('/courses', [CourseController::class, 'store'])->name('courses.store');
     Route::get('/courses/{course}/edit', [CourseController::class, 'edit'])->name('courses.edit');
     Route::put('/courses/{course}', [CourseController::class, 'update'])->name('courses.update');
-    Route::delete('/courses/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
 
     // Manajemen Enrollment (Laporan & Tambah Relasi)
     Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
 
-    // Manajemen Pengguna
-    Route::get('/admin/users', [AdminUserController::class, 'index'])->name('admin.users.index');
-    Route::patch('/admin/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('admin.users.role');
-
-    // Manajemen Peserta
+    // Manajemen Peserta (Index, Create, Store, Edit, Update)
     Route::get('/admin/participants', [AdminParticipantController::class, 'index'])->name('admin.participants.index');
+    Route::get('/admin/participants/create', [AdminParticipantController::class, 'create'])->name('admin.participants.create');
+    Route::post('/admin/participants', [AdminParticipantController::class, 'store'])->name('admin.participants.store');
+    Route::get('/admin/participants/{participant}/edit', [AdminParticipantController::class, 'edit'])->name('admin.participants.edit');
+    Route::put('/admin/participants/{participant}', [AdminParticipantController::class, 'update'])->name('admin.participants.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin-Only Routes
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'admin'])->group(function () {
+    // Penghapusan Kursus & Peserta khusus Admin
+    Route::delete('/courses/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
+    Route::delete('/admin/participants/{participant}', [AdminParticipantController::class, 'destroy'])->name('admin.participants.destroy');
+
+    // Manajemen Pengguna (Admin & Operator)
+    Route::get('/admin/users', [AdminUserController::class, 'index'])->name('admin.users.index');
+    Route::post('/admin/users', [AdminUserController::class, 'store'])->name('admin.users.store');
+    Route::patch('/admin/users/{user}/role', [AdminUserController::class, 'updateRole'])->name('admin.users.role');
+    Route::delete('/admin/users/{user}', [AdminUserController::class, 'destroy'])->name('admin.users.destroy');
 });

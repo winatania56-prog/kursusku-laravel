@@ -39,6 +39,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user has operator role.
+     */
+    public function isOperator(): bool
+    {
+        return $this->role === 'operator';
+    }
+
+    /**
+     * Check if user has operational staff role (admin or operator).
+     */
+    public function isStaff(): bool
+    {
+        return in_array($this->role, ['admin', 'operator'], true);
+    }
+
+    /**
      * Check if user has standard user role.
      */
     public function isUser(): bool

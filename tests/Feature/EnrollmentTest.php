@@ -43,31 +43,37 @@ class EnrollmentTest extends TestCase
         $response->assertSee('name="course_id"', false);
         $response->assertSee('id="course-availability"', false);
         $response->assertSee('Pilih kursus untuk melihat kuota dan status ketersediaan.');
-        $response->assertSee('Kirim Pendaftaran');
-        $response->assertSee(route('pendaftaran.preview'));
+        $response->assertSee('Daftar Kursus');
+        $response->assertSee(route('pendaftaran.store'));
     }
 
-    public function test_enrollment_preview_succeeds_with_valid_data(): void
+    public function test_enrollment_store_succeeds_with_valid_data(): void
     {
-        $response = $this->post(route('pendaftaran.preview'), [
+        $response = $this->post(route('pendaftaran.store'), [
             'name' => 'Budi Santoso',
             'email' => 'budi@example.com',
             'course_id' => 1,
         ]);
 
         $response->assertRedirect(route('pendaftaran.create'));
-        $response->assertSessionHas('success');
-        $response->assertSessionHasInput('name', 'Budi Santoso');
-        $response->assertSessionHasInput('email', 'budi@example.com');
-        $response->assertSessionHasInput('course_id', 1);
+        $response->assertSessionHas('registration_success');
+
+        $this->assertDatabaseHas('participants', [
+            'name' => 'Budi Santoso',
+            'email' => 'budi@example.com',
+        ]);
+        $this->assertDatabaseHas('enrollments', [
+            'course_id' => 1,
+            'status' => 'registered',
+        ]);
 
         $followResponse = $this->get(route('pendaftaran.create'));
         $followResponse->assertStatus(200);
     }
 
-    public function test_enrollment_preview_fails_with_invalid_email(): void
+    public function test_enrollment_store_fails_with_invalid_email(): void
     {
-        $response = $this->post(route('pendaftaran.preview'), [
+        $response = $this->post(route('pendaftaran.store'), [
             'name' => 'Budi Santoso',
             'email' => 'bukan-email-valid',
             'course_id' => 1,
@@ -77,9 +83,9 @@ class EnrollmentTest extends TestCase
         $response->assertSessionHasInput('name', 'Budi Santoso');
     }
 
-    public function test_enrollment_preview_fails_with_short_name(): void
+    public function test_enrollment_store_fails_with_short_name(): void
     {
-        $response = $this->post(route('pendaftaran.preview'), [
+        $response = $this->post(route('pendaftaran.store'), [
             'name' => 'Al',
             'email' => 'al@example.com',
             'course_id' => 1,
@@ -88,9 +94,9 @@ class EnrollmentTest extends TestCase
         $response->assertSessionHasErrors(['name']);
     }
 
-    public function test_enrollment_preview_fails_with_missing_course_id(): void
+    public function test_enrollment_store_fails_with_missing_course_id(): void
     {
-        $response = $this->post(route('pendaftaran.preview'), [
+        $response = $this->post(route('pendaftaran.store'), [
             'name' => 'Budi Santoso',
             'email' => 'budi@example.com',
         ]);

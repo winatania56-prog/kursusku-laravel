@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class EnrollmentController extends Controller
@@ -15,6 +16,8 @@ class EnrollmentController extends Controller
      */
     public function index()
     {
+        abort_unless(Auth::user()?->isStaff(), 403);
+
         $enrollments = Enrollment::with(['participant', 'course'])->latest()->get();
 
         return view('enrollments.index', compact('enrollments'));
@@ -25,6 +28,8 @@ class EnrollmentController extends Controller
      */
     public function create()
     {
+        abort_unless(Auth::user()?->isStaff(), 403);
+
         $participants = Participant::orderBy('name')->get();
         $courses = Course::where('status', 'open')->orderBy('name')->get();
 
@@ -36,6 +41,7 @@ class EnrollmentController extends Controller
      */
     public function store(Request $request)
     {
+        abort_unless($request->user()?->isStaff(), 403);
         $request->validate([
             'participant_id' => ['required', 'exists:participants,id'],
             'course_id' => [

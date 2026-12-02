@@ -14,7 +14,7 @@ class LoginController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return Auth::user()->isAdmin()
+            return Auth::user()->isStaff()
                 ? redirect()->route('admin.dashboard')
                 : redirect()->route('dashboard');
         }
@@ -41,7 +41,7 @@ class LoginController extends Controller
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
-            if (Auth::user()->isAdmin()) {
+            if (Auth::user()->isStaff()) {
                 return redirect()->intended(route('admin.dashboard'));
             }
 

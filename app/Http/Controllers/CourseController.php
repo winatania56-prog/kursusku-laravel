@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CourseController extends Controller
 {
@@ -45,6 +46,8 @@ class CourseController extends Controller
      */
     public function create()
     {
+        abort_unless(Auth::user()?->isStaff(), 403);
+
         return view('courses.create');
     }
 
@@ -53,6 +56,8 @@ class CourseController extends Controller
      */
     public function store(StoreCourseRequest $request)
     {
+        abort_unless($request->user()?->isStaff(), 403);
+
         Course::create($request->validated());
 
         return to_route('courses.index')->with('success', 'Kursus berhasil ditambahkan.');
@@ -71,6 +76,8 @@ class CourseController extends Controller
      */
     public function edit(Course $course)
     {
+        abort_unless(Auth::user()?->isStaff(), 403);
+
         return view('courses.edit', compact('course'));
     }
 
@@ -79,6 +86,8 @@ class CourseController extends Controller
      */
     public function update(UpdateCourseRequest $request, Course $course)
     {
+        abort_unless($request->user()?->isStaff(), 403);
+
         $course->update($request->validated());
 
         return to_route('courses.show', $course)->with('success', 'Kursus berhasil diperbarui.');
@@ -89,6 +98,8 @@ class CourseController extends Controller
      */
     public function destroy(Course $course)
     {
+        abort_unless(Auth::user()?->isAdmin(), 403);
+
         $course->delete();
 
         return to_route('courses.index')->with('success', 'Kursus berhasil dihapus.');

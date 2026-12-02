@@ -27,19 +27,40 @@
                         <a class="nav-link px-2 {{ request()->routeIs('courses.*') ? 'active text-primary fw-semibold' : '' }}" href="{{ route('courses.index') }}">Daftar Kursus</a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link px-2 {{ request()->routeIs('pendaftaran.*') ? 'active text-primary fw-semibold' : '' }}" href="{{ route('pendaftaran.create') }}">Pendaftaran</a>
+                    </li>
+
                     {{-- Dynamic Role-Based Menus --}}
                     @guest
-                        <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                        <li class="nav-item ms-lg-2 mt-2 mt-lg-0 d-flex align-items-center gap-2">
+                            <span class="badge bg-light text-secondary border rounded-pill px-2 py-1" style="font-size: 0.72rem; font-weight: 600;">
+                                Pengunjung
+                            </span>
                             <a class="btn btn-sm btn-outline-primary px-3 rounded-pill fw-semibold" href="{{ route('login') }}">
                                 <i class="bi bi-box-arrow-in-right me-1"></i> Masuk
                             </a>
                         </li>
                     @else
-                        @if (auth()->user()->isAdmin())
-                            {{-- Admin Menu --}}
+                        @php
+                            $currentUser = auth()->user();
+                            $roleLabel = match ($currentUser->role) {
+                                'admin' => 'Admin',
+                                'operator' => 'Operator',
+                                default => 'User',
+                            };
+                            $roleBadgeClass = match ($currentUser->role) {
+                                'admin' => 'bg-danger-subtle text-danger border border-danger-subtle',
+                                'operator' => 'bg-warning-subtle text-dark border border-warning-subtle',
+                                default => 'bg-primary-subtle text-primary border border-primary-subtle',
+                            };
+                        @endphp
+
+                        @if ($currentUser->isStaff())
+                            {{-- Staff Menu (Admin & Operator) --}}
                             <li class="nav-item">
                                 <a class="nav-link px-2 {{ request()->routeIs('admin.dashboard') ? 'active text-primary fw-semibold' : '' }}" href="{{ route('admin.dashboard') }}">
-                                    Dashboard Admin
+                                    {{ $currentUser->isAdmin() ? 'Dashboard Admin' : 'Dashboard Operasional' }}
                                 </a>
                             </li>
                             <li class="nav-item dropdown">
@@ -62,12 +83,14 @@
                                             <i class="bi bi-people me-2 text-primary"></i>Manajemen Peserta
                                         </a>
                                     </li>
-                                    <li><hr class="dropdown-divider my-1"></li>
-                                    <li>
-                                        <a class="dropdown-item py-2" href="{{ route('admin.users.index') }}">
-                                            <i class="bi bi-person-gear me-2 text-primary"></i>Manajemen Pengguna
-                                        </a>
-                                    </li>
+                                    @if ($currentUser->isAdmin())
+                                        <li><hr class="dropdown-divider my-1"></li>
+                                        <li>
+                                            <a class="dropdown-item py-2" href="{{ route('admin.users.index') }}">
+                                                <i class="bi bi-person-gear me-2 text-primary"></i>Manajemen Pengguna
+                                            </a>
+                                        </li>
+                                    @endif
                                 </ul>
                             </li>
                         @else
@@ -84,24 +107,23 @@
                             </li>
                         @endif
 
-                        {{-- User / Admin Profile & Logout Dropdown --}}
-                        <li class="nav-item dropdown ms-lg-2">
+                        {{-- Account & Role Indicator Dropdown --}}
+                        <li class="nav-item dropdown ms-lg-2 mt-2 mt-lg-0">
                             <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 px-2" href="#" id="userAccountDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.85rem; font-weight: 600;">
-                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px; font-size: 0.85rem; font-weight: 600;">
+                                    {{ strtoupper(substr($currentUser->name, 0, 1)) }}
                                 </div>
-                                <span class="d-none d-lg-inline small fw-semibold text-dark">{{ auth()->user()->name }}</span>
+                                <span class="small fw-semibold text-dark text-truncate" style="max-width: 140px;">{{ $currentUser->name }}</span>
+                                <span class="badge {{ $roleBadgeClass }} rounded-pill px-2 py-1" style="font-size: 0.72rem; font-weight: 600;">
+                                    {{ $roleLabel }}
+                                </span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm" aria-labelledby="userAccountDropdown">
                                 <li class="px-3 py-2 border-bottom">
-                                    <div class="fw-bold text-dark small">{{ auth()->user()->name }}</div>
-                                    <div class="text-muted small text-truncate" style="max-width: 180px;">{{ auth()->user()->email }}</div>
+                                    <div class="fw-bold text-dark small">{{ $currentUser->name }}</div>
+                                    <div class="text-muted small text-truncate" style="max-width: 180px;">{{ $currentUser->email }}</div>
                                     <div class="mt-1">
-                                        @if (auth()->user()->isAdmin())
-                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle small">Admin</span>
-                                        @else
-                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle small">User</span>
-                                        @endif
+                                        <span class="badge {{ $roleBadgeClass }} small">{{ $roleLabel }}</span>
                                     </div>
                                 </li>
                                 <li>
@@ -109,10 +131,10 @@
                                         <i class="bi bi-person me-2"></i>Profil Saya
                                     </a>
                                 </li>
-                                @if (auth()->user()->isAdmin())
+                                @if ($currentUser->isStaff())
                                     <li>
                                         <a class="dropdown-item py-2 {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
-                                            <i class="bi bi-speedometer2 me-2"></i>Dashboard Admin
+                                            <i class="bi bi-speedometer2 me-2"></i>{{ $currentUser->isAdmin() ? 'Dashboard Admin' : 'Dashboard Operasional' }}
                                         </a>
                                     </li>
                                 @else

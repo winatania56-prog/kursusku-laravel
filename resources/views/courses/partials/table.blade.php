@@ -63,10 +63,12 @@
                                         Detail
                                     </a>
                                     @auth
-                                        @if (auth()->user()->isAdmin())
+                                        @if (auth()->user()->isStaff())
                                             <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-outline-secondary px-2 py-1">
                                                 Edit
                                             </a>
+                                        @endif
+                                        @if (auth()->user()->isAdmin())
                                             <form action="{{ route('courses.destroy', $course) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus kursus ini?');">
                                                 @csrf
                                                 @method('DELETE')

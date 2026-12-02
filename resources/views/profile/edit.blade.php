@@ -15,7 +15,7 @@
                         <p class="text-muted mb-0">Kelola informasi pribadi dan keamanan kata sandi akun Anda.</p>
                     </div>
                     <div>
-                        <span class="badge {{ $user->isAdmin() ? 'bg-danger' : 'bg-primary' }} text-uppercase px-3 py-2 fs-6">
+                        <span class="badge {{ $user->isAdmin() ? 'bg-danger' : ($user->isOperator() ? 'bg-warning text-dark' : 'bg-primary') }} text-uppercase px-3 py-2 fs-6">
                             Role: {{ $user->role }}
                         </span>
                     </div>
