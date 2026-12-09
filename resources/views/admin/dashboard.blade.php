@@ -110,6 +110,34 @@
             </div>
         </div>
 
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-muted text-uppercase fw-semibold">Enrollment Bulan Ini</div><div class="display-6 fw-bold">{{ $enrollmentsThisMonth }}</div><div class="small text-muted">Pendaftaran tercatat pada bulan berjalan</div></div></div></div>
+            <div class="col-12 col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-muted text-uppercase fw-semibold">Rata-rata Enrollment per Kursus</div><div class="display-6 fw-bold">{{ $averageEnrollmentsPerCourse }}</div><div class="small text-muted">Dihitung dari seluruh kursus dan pendaftaran</div></div></div></div>
+            <div class="col-12 col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-muted text-uppercase fw-semibold">Keterisian Kuota Kursus Open</div><div class="display-6 fw-bold">{{ $seatOccupancyRate }}%</div><div class="small text-muted">{{ $occupiedSeats }} dari {{ $openSeats }} kursi</div></div></div></div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-12 col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-header bg-white py-3"><h5 class="fw-bold mb-0">Enrollment per Course</h5><small class="text-muted">Kursus dengan jumlah pendaftaran tertinggi</small></div><div class="card-body">
+                @php($maxCourseEnrollments = max(1, (int) $enrollmentsByCourse->max('enrollment_count')))
+                @forelse ($enrollmentsByCourse as $courseMetric)
+                    <div class="mb-3"><div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">{{ $courseMetric->name }}</span><span>{{ $courseMetric->enrollment_count }}</span></div><div class="progress" style="height: 10px"><div class="progress-bar" role="progressbar" style="width: {{ ($courseMetric->enrollment_count / $maxCourseEnrollments) * 100 }}%" aria-valuenow="{{ $courseMetric->enrollment_count }}" aria-valuemin="0" aria-valuemax="{{ $maxCourseEnrollments }}"></div></div></div>
+                @empty <p class="text-muted mb-0">Belum ada data kursus.</p> @endforelse
+            </div></div></div>
+            <div class="col-12 col-lg-6"><div class="card border-0 shadow-sm h-100"><div class="card-header bg-white py-3"><h5 class="fw-bold mb-0">Tren Enrollment</h5><small class="text-muted">Jumlah pendaftaran per bulan selama enam bulan terakhir</small></div><div class="card-body">
+                <svg viewBox="0 0 380 180" role="img" aria-label="Grafik tren enrollment enam bulan" class="w-100" style="min-height: 180px">
+                    <line x1="20" y1="145" x2="360" y2="145" stroke="#d8dce2" stroke-width="1" />
+                    <polyline points="{{ $trendPoints }}" fill="none" stroke="#d63384" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                    @foreach ($enrollmentTrend as $index => $point)
+                        @php($cx = 20 + ($index * 68))
+                        @php($cy = 145 - (min($point['count'], $trendMax) / $trendMax * 120))
+                        <circle cx="{{ $cx }}" cy="{{ $cy }}" r="4" fill="#d63384"><title>{{ $point['label'] }}: {{ $point['count'] }}</title></circle>
+                        <text x="{{ $cx }}" y="168" text-anchor="middle" font-size="10" fill="#6c757d">{{ $point['label'] }}</text>
+                        <text x="{{ $cx }}" y="{{ max(12, $cy - 8) }}" text-anchor="middle" font-size="10" fill="#343a40">{{ $point['count'] }}</text>
+                    @endforeach
+                </svg>
+            </div></div></div>
+        </div>
+
         {{-- Ringkasan Status Kursus & Quick Actions --}}
         <div class="row g-4 mb-4">
             {{-- Status Breakdown --}}
@@ -184,6 +212,15 @@
                                     <div>
                                         <div class="fw-bold text-dark">Manajemen Peserta</div>
                                         <small class="text-muted">Daftar kontak peserta</small>
+                                    </div>
+                                    <span class="fs-5">&rarr;</span>
+                                </a>
+                            </div>
+                            <div class="col-sm-6">
+                                <a href="{{ route('admin.audit-logs.index') }}" class="btn btn-outline-secondary w-100 text-start p-3 d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <div class="fw-bold text-dark">Audit Aktivitas</div>
+                                        <small class="text-muted">Riwayat perubahan data staf</small>
                                     </div>
                                     <span class="fs-5">&rarr;</span>
                                 </a>

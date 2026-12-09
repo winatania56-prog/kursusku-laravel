@@ -80,6 +80,12 @@
             </div>
         </div>
 
+        @auth
+            @if (auth()->user()->isStaff())
+                @include('partials.report-export-actions', ['module' => 'courses'])
+            @endif
+        @endauth
+
         {{-- Dynamic Table Container --}}
         <div id="courses-table-container" style="position: relative; transition: opacity 0.2s ease;">
             @include('courses.partials.table', ['courses' => $courses])

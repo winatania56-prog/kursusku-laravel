@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Participant;
+use App\Services\ReportData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -14,11 +15,11 @@ class EnrollmentController extends Controller
     /**
      * Display a listing of the enrollments.
      */
-    public function index()
+    public function index(Request $request)
     {
         abort_unless(Auth::user()?->isStaff(), 403);
 
-        $enrollments = Enrollment::with(['participant', 'course'])->latest()->get();
+        $enrollments = app(ReportData::class)->query('enrollments', $request)->get();
 
         return view('enrollments.index', compact('enrollments'));
     }
@@ -62,5 +63,12 @@ class EnrollmentController extends Controller
         ]);
 
         return to_route('enrollments.index')->with('success', 'Enrollment berhasil disimpan.');
+    }
+
+    public function destroy(Enrollment $enrollment)
+    {
+        abort_unless(Auth::user()?->isAdmin(), 403);
+        $enrollment->delete();
+        return to_route('enrollments.index')->with('success', 'Enrollment berhasil dihapus.');
     }
 }

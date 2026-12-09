@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Participant;
+use App\Services\ReportData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -13,13 +14,11 @@ class ParticipantController extends Controller
     /**
      * Display a listing of participants.
      */
-    public function index()
+    public function index(Request $request)
     {
         abort_unless(Auth::user()?->isStaff(), 403);
 
-        $participants = Participant::withCount('enrollments')
-            ->latest()
-            ->paginate(10);
+        $participants = app(ReportData::class)->query('participants', $request)->paginate(10)->withQueryString();
 
         return view('admin.participants.index', compact('participants'));
     }
@@ -110,6 +109,7 @@ class ParticipantController extends Controller
     {
         abort_unless(Auth::user()?->isAdmin(), 403);
 
+        $participant->enrollments()->get()->each->delete();
         $participant->delete();
 
         return to_route('admin.participants.index')->with('success', 'Peserta berhasil dihapus.');

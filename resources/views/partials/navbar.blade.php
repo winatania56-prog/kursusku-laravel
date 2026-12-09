@@ -64,7 +64,7 @@
                                 </a>
                             </li>
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle px-2 {{ request()->routeIs('enrollments.*') || request()->routeIs('admin.participants.*') || request()->routeIs('admin.users.*') ? 'active text-primary fw-semibold' : '' }}" href="#" id="adminManageDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <a class="nav-link dropdown-toggle px-2 {{ request()->routeIs('enrollments.*') || request()->routeIs('admin.participants.*') || request()->routeIs('admin.users.*') || request()->routeIs('admin.audit-logs.*') ? 'active text-primary fw-semibold' : '' }}" href="#" id="adminManageDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     Manajemen
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm" aria-labelledby="adminManageDropdown">
@@ -81,6 +81,11 @@
                                     <li>
                                         <a class="dropdown-item py-2" href="{{ route('admin.participants.index') }}">
                                             <i class="bi bi-people me-2 text-primary"></i>Manajemen Peserta
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="{{ route('admin.audit-logs.index') }}">
+                                            <i class="bi bi-clock-history me-2 text-primary"></i>Audit Aktivitas
                                         </a>
                                     </li>
                                     @if ($currentUser->isAdmin())

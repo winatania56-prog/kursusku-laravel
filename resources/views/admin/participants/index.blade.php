@@ -31,6 +31,14 @@
         </div>
     </div>
 
+    <form method="GET" action="{{ route('admin.participants.index') }}" class="card card-body border-0 shadow-sm mb-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-9"><label class="form-label" for="participant-search">Cari peserta</label><input id="participant-search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Nama, email, atau telepon"></div>
+            <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary flex-grow-1">Cari</button><a href="{{ route('admin.participants.index') }}" class="btn btn-outline-secondary">Reset</a></div>
+        </div>
+    </form>
+    @include('partials.report-export-actions', ['module' => 'participants'])
+
     <div class="card border-0 shadow-sm rounded-3">
         <div class="card-header bg-white py-3 border-bottom">
             <div class="d-flex justify-content-between align-items-center">

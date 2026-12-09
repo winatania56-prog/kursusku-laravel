@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ParticipantController as AdminParticipantController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\PublicRegistrationController;
 use App\Http\Controllers\UserDashboardController;
 use App\Models\Course;
@@ -49,6 +51,12 @@ Route::get('/pendaftaran', [PublicRegistrationController::class, 'create'])->nam
 Route::post('/pendaftaran', [PublicRegistrationController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('pendaftaran.store');
+
+Route::get('/reports/{module}/export/{format}', [ReportExportController::class, 'export'])
+    ->whereIn('module', ['courses', 'participants', 'enrollments'])
+    ->whereIn('format', ['csv', 'pdf'])
+    ->middleware(['auth', 'role:admin,operator'])
+    ->name('reports.export');
 
 /*
 |--------------------------------------------------------------------------
@@ -97,6 +105,7 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 */
 Route::middleware(['auth', 'role:admin,operator'])->group(function () {
     Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+    Route::get('/admin/audit-logs', [AuditLogController::class, 'index'])->name('admin.audit-logs.index');
 
     // Manajemen Kursus (Create, Store, Edit, Update)
     Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');
@@ -106,6 +115,7 @@ Route::middleware(['auth', 'role:admin,operator'])->group(function () {
 
     // Manajemen Enrollment (Laporan & Tambah Relasi)
     Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
+    Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('enrollments.destroy');
 
     // Manajemen Peserta (Index, Create, Store, Edit, Update)
     Route::get('/admin/participants', [AdminParticipantController::class, 'index'])->name('admin.participants.index');

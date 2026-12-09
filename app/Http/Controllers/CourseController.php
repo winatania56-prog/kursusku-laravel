@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use App\Services\ReportData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,24 +16,7 @@ class CourseController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Course::query();
-
-        if ($request->filled('search')) {
-            $search = trim($request->input('search'));
-            $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
-                    ->orWhere('name', 'like', "%{$search}%");
-            });
-        }
-
-        if ($request->filled('status')) {
-            $status = $request->input('status');
-            if (in_array($status, ['open', 'closed', 'draft'], true)) {
-                $query->where('status', $status);
-            }
-        }
-
-        $courses = $query->latest('id')->paginate(10)->withQueryString();
+        $courses = app(ReportData::class)->query('courses', $request)->paginate(10)->withQueryString();
 
         if ($request->ajax()) {
             return view('courses.partials.table', compact('courses'));
@@ -100,6 +84,7 @@ class CourseController extends Controller
     {
         abort_unless(Auth::user()?->isAdmin(), 403);
 
+        $course->enrollments()->get()->each->delete();
         $course->delete();
 
         return to_route('courses.index')->with('success', 'Kursus berhasil dihapus.');
